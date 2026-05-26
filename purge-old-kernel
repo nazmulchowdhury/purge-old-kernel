@@ -1,0 +1,30 @@
+#!/bin/bash
+
+# Remove old unused kernels safely
+# Tested on Ubuntu/Debian
+
+purge_old_kernel() {
+
+	local kernel_version="${1}"
+	
+	sudo apt-get purge linux-headers-${kernel_version} &&
+	sudo apt-get purge linux-headers-${kernel_version}-generic &&
+	sudo apt-get purge linux-modules-${kernel_version}-generic &&
+	sudo apt-get purge linux-image-${kernel_version}-generic &&
+	sudo rm -fr -R /lib/modules/${kernel_version}-generic &&
+	sudo rm /boot/config-${kernel_version}-generic &&
+	sudo rm /boot/System.map-${kernel_version}-generic &&
+	sudo rm -fr -R /usr/lib/modules/${kernel_version}-generic &&
+	sudo rm -fr -R /usr/share/doc/linux-headers-${kernel_version}* &&
+	sudo rm -fr -R /usr/share/doc/linux-tools-${kernel_version}* &&
+	sudo rm -fr -R /usr/share/doc/linux-modules-${kernel_version}-generic &&
+	sudo rm /usr/lib/modprobe.d/blacklist_linux_${kernel_version}-generic.conf &&
+	sudo rm -fr -R /usr/share/doc/linux-image-unsigned-${kernel_version}-generic &&
+	sudo rm /var/lib/dpkg/info/linux-headers-${kernel_version}* &&
+	sudo rm /var/lib/dpkg/info/linux-modules-${kernel_version}* &&
+	sudo apt-get autoremove &&
+	sudo rm /vmlinuz.old /initrd.img.old &&
+	sudo update-grub2
+}
+
+purge_old_kernel "${1}"
